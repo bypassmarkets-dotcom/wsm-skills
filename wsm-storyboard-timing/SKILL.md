@@ -55,6 +55,25 @@ with their windows.
 
 Report the script output verbatim. Don't claim a storyboard passes unless you ran the script on it.
 
+## Checking or fixing a storyboard someone gives you
+The user needs to know what was wrong, not just receive a new JSON — otherwise they repeat the mistake
+in the next cut. Work in this order:
+
+1. **Run the checker on the original as given** (`check_timing.js`) and quote its output. If you can't
+   run commands, say so and do the same checks by hand.
+2. **List every problem before fixing anything**, one line each, naming the rule, the value you found
+   and the value it must be. Use the plain words *too late*, *too early*, *overlap*, *gap*, *too fast*:
+   - `HOOK ends at 4.0 s — too late, must end ≤ 3.1 s`
+   - `CTA starts at 20.0 s — too early for a 45 s cut, must start at 35.4 s (dur − 9.6)`
+   - `Beat "X" (38–45) comes after the CTA — CTA must be the last beat`
+   - `Subs 1 and 2 overlap: #1 ends 2.0 s, #2 starts 1.8 s`
+   Walk the whole rules table — beats, hook end, CTA start, body-beat count, subs (overlap, gaps,
+   speed, lines), holds, letterbox — so nothing is reported only implicitly through the fix.
+3. **Give the corrected JSON**, then one line per change tying it back to the problem it fixes.
+4. **Run the checker on the corrected JSON and quote the output verbatim.** If you cannot run it, give
+   the exact command (`node scripts/check_timing.js storyboard.json`), say plainly that you have not run
+   it, and say what a pass looks like (no `-` error lines). Never write "passes" without real output.
+
 ## Retiming subtitles
 When a line is too fast, first shorten the words (the `wsm-thai-ad-copy` skill), then stretch into the
 gap, then split into two cards. Never overlap cards or push a body line into the CTA beat.

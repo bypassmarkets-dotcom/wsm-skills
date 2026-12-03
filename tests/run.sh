@@ -6,6 +6,10 @@
 # Also: the committed fixtures still match a fresh rebuild, and the validators (validate.sh,
 # check_workflow.py) fail with a clear message on malformed eval JSON, bad SKILL.md frontmatter and
 # broken workflow files.
+# Copy and style checkers: Thai hook lines over the 10-glyph limit are flagged (check_hooks.py) and a
+# shortened rewrite passes; dark drop shadows are rejected and CTA buttons must use the recipe and the
+# --glow-gold token (check_css.py, check_design_recipe.py); the tool-enabled eval cases exist and
+# quote the checker output they expect.
 # usage: bash tests/run.sh          (needs ffmpeg/ffprobe, node, python3 with numpy, scipy, pyyaml)
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -113,5 +117,75 @@ expect "run block with shell syntax error" 1 "shell syntax error" -- python3 too
 expect "run calls a script that does not exist" 1 "runs tools/nope.sh, which does not exist" -- python3 tools/check_workflow.py "$(wf s5 $'on: [pull_request]\njobs:\n  checks:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: bash tools/nope.sh')"
 expect "needs an unknown job" 1 "needs unknown job 'build'" -- python3 tools/check_workflow.py "$(wf n1 $'on: [pull_request]\njobs:\n  checks:\n    runs-on: ubuntu-24.04\n    needs: build\n    steps:\n      - run: echo hi')"
 expect "invalid YAML" 1 "not valid YAML" -- python3 tools/check_workflow.py "$(wf y1 $'on: [pull_request\njobs: {')"
+
+echo "check_hooks.py: Thai hook glyph limit (≤ 10 base glyphs per line)"
+H=wsm-thai-ad-copy/scripts/check_hooks.py
+expect "--count ignores tone/vowel marks, ** and ?" 0 "^8$" -- python3 $H --count 'อยู่**โซนไหน**?'
+expect "--count of an over-long line" 0 "^16$" -- python3 $H --count 'ที่ดินติดถนนใหญ่แปลงนี้'
+printf '%s\n' "['แปลงนี้', '**หน้าตา**ไหน?']" "['อยู่**โซนไหน**?']" | sed 's/^/HOOK: /' > "$T/h_ok.txt"
+expect "short hooks pass" 0 "2 hook\(s\), 0 failing" -- python3 $H "$T/h_ok.txt"
+printf '%s\n\n%s\n' "ที่ดินติดถนนใหญ่แปลงนี้
+**ทำเลดีขนาดไหน**กันแน่?" "อยู่**โซนไหน**?" > "$T/h_long.txt"
+expect "flags line 1 with its count" 1 "line 1 'ที่ดินติดถนนใหญ่แปลงนี้' is 16 glyphs > 10 — overflows the 936 px column; shorten it" -- python3 $H "$T/h_long.txt"
+expect "flags line 2 with its count" 1 "line 2 '\*\*ทำเลดีขนาดไหน\*\*กันแน่\?' is 16 glyphs > 10" -- python3 $H "$T/h_long.txt"
+expect "a passing hook in the same input stays PASS" 1 "^PASS hook 2: อยู่" -- python3 $H "$T/h_long.txt"
+printf '%s\n\n%s\n' "ติดถนนใหญ่
+ทำเล**ดีแค่ไหน**?" "อยู่**โซนไหน**?" > "$T/h_short.txt"
+expect "the shortened rewrite passes" 0 "2 hook\(s\), 0 failing" -- python3 $H "$T/h_short.txt"
+expect "exactly 10 glyphs is a warning, not a FAIL" 0 "is 10 glyphs — tight" -- python3 $H - <<<'ทำเล**ดีแค่ไหน**?'
+expect "JSON input" 1 "line 2 .* 14 glyphs > 10" -- python3 $H - <<<'[["ที่ดินผืนนี้", "**ต่อยอด**เป็นอะไรได้?"]]'
+expect "three lines is a FAIL" 1 "3 lines — a hook is 1–2 lines" -- python3 $H - <<<$'แปลงนี้\nอยู่**ไหน**\nดูกัน?'
+expect "no emphasis is a FAIL" 1 "0 \*\*emphasis\*\* spans" -- python3 $H - <<<'อยู่โซนไหน?'
+expect "two emphasis spans is a FAIL" 1 "2 \*\*emphasis\*\* spans" -- python3 $H - <<<'**อยู่**โซน**ไหน**?'
+expect "emoji is a FAIL" 1 "contains emoji" -- python3 $H - <<<'อยู่**โซนไหน**? 📍'
+expect "usage without arguments" 2 "usage:" -- python3 $H
+
+echo "check_css.py: no dark drop shadows; CTA button recipe + --glow-gold"
+C=wsm-design-system/scripts/check_css.py
+css() { printf '%s\n' "$2" > "$T/$1.css"; echo "$T/$1.css"; }
+BTN='.wsm-cta-btn { padding:22px 40px; border-radius:var(--r-pill); background:var(--gold); color:var(--ink-on-gold); font:700 var(--t-btn) var(--sans);'
+expect "colors_and_type.css passes" 0 "^PASS .* 0 failure" -- python3 $C wsm-design-system/assets/colors_and_type.css
+expect "recipe button, no shadow" 0 "0 failure\(s\), 0 warning" -- python3 $C "$(css b0 "$BTN box-shadow:none; }")"
+expect "recipe button with var(--glow-gold)" 0 "0 failure\(s\), 0 warning" -- python3 $C "$(css b1 "$BTN box-shadow:var(--glow-gold); }")"
+expect "rejects black drop shadow on a panel" 1 "dark drop shadow '0 8px 24px #000'" -- python3 $C "$(css s1 '.card { box-shadow: 0 8px 24px #000; }')"
+expect "rejects soft blurred rgba(0,0,0,.45) 'glow'" 1 "dark drop shadow '0 0 18px rgba\(0,0,0,.45\)'" -- python3 $C "$(css s2 '.wsm-cta { box-shadow: 0 0 18px rgba(0,0,0,.45); }')"
+expect "rejects grey shadow" 1 "dark drop shadow .*#888" -- python3 $C "$(css s3 '.chip { box-shadow: 0 2px 6px #888; }')"
+expect "rejects named black / hsl dark" 1 "2 failure" -- python3 $C "$(css s4 '.a { box-shadow: 0 4px 8px black; } .b { box-shadow: 0 4px 8px hsl(0 0% 10%); }')"
+expect "rejects a dark shadow hidden in a custom property" 1 "dark drop shadow" -- python3 $C "$(css s5 ':root { --lift: 0 6px 20px rgba(0,0,0,.6); } .card { box-shadow: var(--lift); }')"
+expect "rejects filter: drop-shadow() in black" 1 "filter: dark drop shadow" -- python3 $C "$(css s6 '.pin { filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }')"
+expect "rejects a second accent colour as glow" 1 "is not gold/paddy" -- python3 $C "$(css s7 '.dot { box-shadow: 0 0 16px #3b82f6; }')"
+expect "allows gold and paddy glows" 0 "0 failure" -- python3 $C "$(css g1 '.a { box-shadow: 0 0 16px #e3b448; } .b { box-shadow: var(--glow-paddy); }')"
+expect "allows the pin halo ring" 0 "0 failure" -- python3 $C "$(css g2 '.pin { box-shadow: 0 0 0 7px rgba(5,6,7,.55), 0 0 30px #e3b448; }')"
+expect "dark ring without a gold glow is still a shadow" 1 "dark drop shadow" -- python3 $C "$(css g3 '.pin { box-shadow: 0 0 0 7px rgba(5,6,7,.55); }')"
+expect "text-shadow over imagery is allowed" 0 "0 failure" -- python3 $C "$(css g4 '.sub { text-shadow: 0 2px 14px #000; }')"
+expect "button: black shadow rejected" 1 "CTA button: dark drop shadow" -- python3 $C "$(css c1 "$BTN box-shadow:0 6px 16px rgba(0,0,0,.4); }")"
+expect "button: raw gold glow must be the token" 1 "use exactly var\(--glow-gold\) or none" -- python3 $C "$(css c2 "$BTN box-shadow:0 0 16px #e3b448; }")"
+expect "button: wrong radius" 1 "border-radius '12px' — must be var\(--r-pill\)" -- python3 $C "$(css c3 '.cta-btn { padding:22px 40px; border-radius:12px; background:var(--gold); color:var(--ink-on-gold); font:700 var(--t-btn) var(--sans); }')"
+expect "button: white text on gold" 1 "text colour '#fff' — must be var\(--ink-on-gold\)" -- python3 $C "$(css c4 '.cta-btn { border-radius:var(--r-pill); background:var(--gold); color:#fff; font:700 var(--t-btn) var(--sans); }')"
+expect "button: weight 600" 1 "font weight 600 — must be 700" -- python3 $C "$(css c5 '.cta-btn { border-radius:var(--r-pill); background:var(--gold); color:var(--ink-on-gold); font:600 var(--t-btn) var(--sans); }')"
+expect "button: gold background detected without btn in the name" 1 "missing border-radius" -- python3 $C "$(css c6 '.go { background:#e3b448; color:#16150f; font:700 42px var(--sans); }')"
+expect "button: raw token values are warnings" 0 "WARN .*use the token var\(--gold\)" -- python3 $C "$(css c7 '.cta-btn { padding:22px 40px; border-radius:60px; background:#e3b448; color:#16150f; font:700 42px var(--sans); }')"
+expect "button: :focus override only checks what it sets" 0 "0 failure" -- python3 $C "$(css c8 "$BTN } .wsm-cta-btn:focus { outline: 2px solid var(--gold); }")"
+expect "usage without arguments" 2 "usage:" -- python3 $C
+expect "recipe consistent: SKILL.md = .wsm-cta-btn = tokens.json = CtaCard" 0 "^0 problem" -- python3 tests/check_design_recipe.py
+# drift: copy the four sources into a temp root and break one thing at a time
+drift() { local r="$T/drift_$1"; rm -rf "$r"; mkdir -p "$r/wsm-design-system/assets" "$r/wsm-design-system/scripts" "$r/wsm-react-overlays/assets"
+  cp wsm-design-system/SKILL.md "$r/wsm-design-system/"; cp wsm-design-system/assets/{colors_and_type.css,tokens.json} "$r/wsm-design-system/assets/"
+  cp $C "$r/wsm-design-system/scripts/"; cp wsm-react-overlays/assets/overlays.tsx "$r/wsm-react-overlays/assets/"; sed -i "$2" "$r/$3"; echo "$r"; }
+expect "drift: SKILL.md recipe given a black shadow" 1 "recipe box-shadow '0 0 18px rgba\(0,0,0,.45\)'" -- python3 tests/check_design_recipe.py "$(drift d1 's/  box-shadow: none; /  box-shadow: 0 0 18px rgba(0,0,0,.45);/' wsm-design-system/SKILL.md)"
+expect "drift: .wsm-cta-btn radius changed in the CSS" 1 "border-radius: SKILL.md 'var\(--r-pill\)' != colors_and_type.css 'var\(--r-hud\)'" -- python3 tests/check_design_recipe.py "$(drift d2 '/\.wsm-cta-btn/s/var(--r-pill)/var(--r-hud)/' wsm-design-system/assets/colors_and_type.css)"
+expect "drift: --glow-gold no longer matches tokens.json" 1 "--glow-gold: colors_and_type.css '0 0 24px #e3b448'" -- python3 tests/check_design_recipe.py "$(drift d3 's/--glow-gold: 0 0 16px #e3b448/--glow-gold: 0 0 24px #e3b448/' wsm-design-system/assets/colors_and_type.css)"
+expect "drift: CtaCard button gains a dark boxShadow" 1 "CtaCard button has a non-glow boxShadow" -- python3 tests/check_design_recipe.py "$(drift d4 "/color.onGold/s/borderRadius: 60,/borderRadius: 60, boxShadow: '0 4px 12px rgba(0,0,0,.5)',/" wsm-react-overlays/assets/overlays.tsx)"
+
+echo "tool-enabled eval cases quote the checker output they expect"
+E1=wsm-storyboard-timing/evals/report-checker-findings
+sb=$(grep -o '{"dur".*' $E1/prompt.md); printf '%s' "$sb" > "$T/sb.json"
+out=$(node wsm-storyboard-timing/scripts/check_timing.js "$T/sb.json" 2>&1)
+miss=0; while IFS= read -r l; do q=$(sed -E 's/^  [-~] //' <<<"$l"); grep -qF -- "$q" <<<"$(cat $E1/graders/*.md)" || { miss=1; echo "       | grader lacks: $q"; }; done < <(grep -E '^  [-~] ' <<<"$out")
+[ $miss -eq 0 ] && ok "report-checker-findings graders quote every current checker line" || bad "report-checker-findings graders out of date with check_timing.js"
+E2=wsm-thai-ad-copy/evals/shorten-long-hooks
+grep -E "^[0-9]\. \[" $E2/prompt.md | sed 's/^[0-9]\. /HOOK: /' > "$T/e2.txt"
+expect "shorten-long-hooks prompt: hooks 1 and 3 fail, hook 2 passes" 1 "3 hook\(s\), 2 failing" -- python3 $H "$T/e2.txt"
+for n in 16 24; do grep -q "($n base glyphs)" $E2/graders/*.md && ok "shorten-long-hooks graders state the $n-glyph count" || bad "grader count $n missing"; done
 
 echo; echo "$pass passed, $fail failed"; [ $fail -eq 0 ]

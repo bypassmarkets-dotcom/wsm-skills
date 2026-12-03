@@ -17,8 +17,10 @@ their rhythm rather than inventing a new style.
 ### Hook (on-screen title, 0–3 s)
 - A **question about space**: "แปลงนี้ หน้าตาแบบไหน?", "อยู่โซนไหน?", "ทำไมคนเลื่อนผ่าน?",
   "เข้า-ออกแปลงนี้ จริงยังไง?".
-- 1–2 lines, about **≤ 9 Thai glyphs per line** (it is set at 136 px across a 936 px column; longer
-  lines overflow). Count base glyphs; vowel and tone marks above/below don't add width.
+- 1–2 lines, **≤ 9 base glyphs per line is the target, 10 is the hard maximum**. The hook is set in
+  Noto Serif Thai 800 at 136 px across a 936 px column with `white-space: nowrap`; measured, every line
+  of 11+ base glyphs runs past the column. Count base glyphs only — vowel/tone marks above or below,
+  spaces, `**` and narrow punctuation (`? ! -`) take no width.
 - One `**emphasis**` in the hook, on the spatial keyword.
 - Optional kicker above it and optional one-line sub below ("…แต่แผนที่ 3 มิติเห็น**ทุกมิติ**").
 
@@ -58,6 +60,24 @@ If a number is unknown, the copy says so or avoids it (the `wsm-data-honesty` sk
 - No hype words that promise outcomes ("รวยแน่", "ขายได้ชัวร์"); "ปิดการขายง่ายขึ้น" is as far as it goes.
 - No pressure tactics or fake scarcity. The client is a service, the tone is helpful.
 
+## Check hook length — `scripts/check_hooks.py`
+Run it on every hook you write **and** on hooks the user hands you:
+`python3 scripts/check_hooks.py hooks.txt` (or pipe with `-`; JSON, `HOOK: [...]` lines or plain lines
+work). `--count 'text'` prints one line's base-glyph count. A line over 10 is a `-` FAIL; 10 is a `~`
+warning.
+
+When a hook is too long:
+1. **Flag it first** — quote the line and its count ("'ที่ดินติดถนนใหญ่แปลงนี้' = 16 glyphs, max 10"), so
+   the user sees why it changed. Don't silently swap in a shorter line.
+2. **Shorten**, in this order: drop words the visuals already say (ที่ดิน/แปลงนี้ when the parcel is on
+   screen) and filler particles (กันแน่, จริงหรือไม่ → ไหม); break into two lines at a phrase boundary;
+   move context into the kicker or the one-line sub. Keep the question, the spatial keyword and its one
+   `**emphasis**`.
+3. **Re-run the checker on the new lines and quote its output.** Without a shell, give the counts per
+   line and the command, and say you haven't run it.
+
+Hooks that already pass stay as they are.
+
 ## Output format
 When asked for copy, return it in this shape so it can be pasted into a cut:
 ```
@@ -69,4 +89,4 @@ CTA:    k: … | title: ['…', '**…**'] | pills: […, …, …] | foot: … 
 NOTE:   honesty note, if any demo/concept visuals are used
 ```
 If the user asks for options (e.g. "3 hooks"), give distinct angles (location, shape, access, value),
-each obeying the glyph limit, and say which you'd pick and why in one line.
+each passing `check_hooks.py` (≤ 10 base glyphs per line), and say which you'd pick and why in one line.

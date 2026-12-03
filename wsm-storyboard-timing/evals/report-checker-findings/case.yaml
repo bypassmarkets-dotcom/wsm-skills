@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: report-checker-findings
+expected_outcome: |
+  Saves the storyboard, runs check_timing.js on it unchanged, quotes every error and warning line exactly before proposing any change, then fixes each one and quotes a PASS from a re-run.

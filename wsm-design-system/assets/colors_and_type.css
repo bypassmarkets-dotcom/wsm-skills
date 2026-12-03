@@ -39,6 +39,7 @@
   --line: rgba(244,238,224,.16);
   --line-gold: rgba(227,180,72,.40);
   --blur-chip: 12px; --blur-hud: 14px; --blur-cta: 16px;
+  --glow-gold: 0 0 16px #e3b448; --glow-paddy: 0 0 16px #7fb069;   /* glow, never a dark drop shadow */
 
   /* grade */
   --grade-gold: rgba(227,180,72,.06);  /* soft-light wash */
@@ -93,6 +94,7 @@
 .wsm-kicker { font: 600 var(--t-kicker) var(--sans); color: var(--gold); letter-spacing:.04em; }
 .wsm-cta-title { font: 800 var(--t-cta)/1.3 var(--serif); color:#fff; }
 .wsm-cta-title b { color: var(--gold-2); }
+.wsm-cta-btn { display:inline-flex; align-items:center; gap:20px; padding:22px 40px; border-radius:var(--r-pill); background:var(--gold); color:var(--ink-on-gold); font:700 var(--t-btn) var(--sans); border:0; box-shadow:none; transform-origin:left center; }
 .wsm-h-tambon { font: 800 var(--t-tambon)/1.22 var(--serif); color:#fff; }
 .wsm-num    { font: 700 var(--t-km)/1 var(--sans); color:#fff; font-variant-numeric: tabular-nums; letter-spacing:-.02em; }
 .wsm-body   { font: 500 var(--t-chip) var(--sans); color: var(--cream); }
