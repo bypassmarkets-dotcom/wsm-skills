@@ -4,7 +4,14 @@
 # - bed is ducked by ~duck_db while the VO speaks (sidechaincompress keyed by the VO)
 # - output length = bed length (VO is padded); 48 kHz stereo 16-bit
 set -e
+[ $# -ge 3 ] || { echo "usage: mix_vo.sh <vo.wav> <bed.wav> <out.wav> [duck_db=8] [target_lufs=-15] [tp=-1.5]" >&2; exit 2; }
 VO=$1; BED=$2; OUT=$3; DUCK=${4:-8}; I=${5:--15}; TP=${6:--1.5}
+dur() { ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$1"; }
+DV=$(dur "$VO"); DB=$(dur "$BED")
+if awk -v v="$DV" -v b="$DB" 'BEGIN{exit !(v > b - 0.3)}'; then
+  echo "FAIL voice-over (${DV}s) is longer than the bed (${DB}s) minus 0.3 s tail; it would be cut off." >&2
+  echo "     Lengthen the cut (dur) and regenerate the bed, or trim the VO." >&2; exit 1
+fi
 # The key is flattened by compand (any speech above -45 dBFS → constant -12 dB), so the duck depth does
 # not depend on how loud the VO is. With ratio 20 the gain reduction ≈ 0.95·(-11.7 − 20·log10(th)) dB;
 # solve for th. Measured: th 0.1 → 7.9 dB, 0.08 → 9.7 dB, 0.12 → 6.4 dB.

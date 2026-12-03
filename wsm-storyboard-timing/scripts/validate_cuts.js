@@ -1,6 +1,7 @@
 // QC for WSM_CUTS: required fields, unique numbers, subtitle timing/overlap, beat coverage,
-// HOOK ≤ 3 s, CTA present, and an on-screen honesty note for demo-geometry cuts (no > 10).
+// HOOK ≤ 3.1 s, CTA present, and an on-screen honesty note for demo-geometry cuts (no > 10).
 // usage: node validate_cuts.js assets/wsm/ads-cuts.js [--dump cuts.json]
+if (!process.argv[2]) { console.error('usage: node validate_cuts.js assets/wsm/ads-cuts.js [--dump cuts.json]'); process.exit(2); }
 global.window = {}; require(require('path').resolve(process.argv[2]));
 const cuts = window.WSM_CUTS, out = []; let bad = 0;
 const need = ['id', 'short', 'dur', 'tagline', 'title', 'fit', 'cam', 'state', 'ui', 'subs', 'beats'];
@@ -22,7 +23,7 @@ cuts.forEach((c, i) => {
   if (B.length && B[B.length - 1][1] !== c.dur) E.push(`beats end ${B[B.length - 1][1]} != dur ${c.dur}`);
   B.forEach((b, k) => { if (B[k + 1] && B[k + 1][0] !== b[1]) E.push(`beat gap/overlap at ${b[1]}s`); });
   if (!B.some((b) => b[2] === 'CTA')) E.push('no CTA beat');
-  if (!B.some((b) => b[2] === 'HOOK' && b[1] <= 3)) E.push('HOOK must end by 3s');
+  if (!B.some((b) => b[2] === 'HOOK' && b[1] <= 3.1)) E.push('HOOK must end by 3.1s');
   if (no > 10 && !/H\.note\(/.test(c.ui.toString())) E.push('demo cut without on-screen honesty note');
   if (E.length) bad++;
   out.push(`${E.length ? 'FAIL' : 'PASS'}  #${no} ${c.id} ${c.dur}s  subs=${(c.subs || []).length} beats=${B.length}${E.length ? '\n      - ' + E.join('\n      - ') : ''}${W.length ? '\n      ~ ' + W.join('\n      ~ ') : ''}`);

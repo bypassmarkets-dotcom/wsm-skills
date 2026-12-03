@@ -6,6 +6,7 @@
 //                    "holds": [[a,b,"label"], ...]   // optional: on-screen text windows (chips, panels)
 //                    "bar": [3,3.8,34.6,35.4] }      // optional: letterbox open start/end, close start/end
 const fs = require('fs');
+if (!process.argv[2]) { console.error('usage: node check_timing.js storyboard.json'); process.exit(2); }
 const sb = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const E = [], W = [], R = (x) => Math.round(x * 100) / 100;
 const dur = sb.dur, B = sb.beats || [], S = sb.subs || [];
