@@ -84,6 +84,31 @@ btn 42 · tag 34 · row 32 · kicker 30 · hud-k 28 · brand 26 · hud-row 25 ·
 - **Glow, not shadow.** Gold/paddy dots and meters glow in their own colour (`0 0 16–30px`). Pins get a
   dark 7 px halo. Text over imagery gets `text-shadow: 0 2px 14px #000`. No grey drop shadows, no
   gradients on panels.
+- What counts as a shadow: any `box-shadow` whose colour is black, grey or a dark `rgba(…)` — a blurred
+  `0 0 18px rgba(0,0,0,.45)` is still a drop shadow, not a glow. A `box-shadow` may only use `gold` or
+  `paddy` (the `glow-*` tokens). Dark colours appear in exactly two places: the pin's 7 px halo ring and
+  `text-shadow` on text over imagery. Glass panels and the CTA card/button get **no** `box-shadow` —
+  their edge is the 1.5 px border and the backdrop blur.
+
+## CTA button recipe
+The button inside the CTA card, exactly as the video engine draws it (`wsm-react-overlays` `CtaCard`).
+`.wsm-cta-btn` in `assets/colors_and_type.css` is this same rule:
+```css
+.wsm-cta-btn {
+  display: inline-flex; align-items: center; gap: 20px;
+  padding: 22px 40px;
+  border-radius: var(--r-pill);          /* 60px */
+  background: var(--gold);               /* #e3b448 */
+  color: var(--ink-on-gold);             /* #16150f */
+  font: 700 var(--t-btn) var(--sans);    /* IBM Plex Sans Thai 700, 42px */
+  border: 0;
+  box-shadow: none;                      /* optional: var(--glow-gold) — never a dark shadow */
+  transform-origin: left center;
+}
+```
+The label ends with ` →`. It fades in 1.6–2.1 s after the card starts, then pulses
+`scale(1 + 0.035·max(0, sin(4·(t − start))))` — computed from *t*, never a CSS animation. Hover states
+don't exist in a video; skip them unless the user is building a web page.
 
 ## Motion
 - Every frame is a pure function of *t* (seconds). No CSS transitions, keyframes, timers or randomness.
@@ -101,6 +126,13 @@ btn 42 · tag 34 · row 32 · kicker 30 · hud-k 28 · brand 26 · hud-row 25 ·
 - No logo asset exists: the wordmark is the text **วังสามหมอ** in gold sans 600 at the brand anchor,
   followed by a muted tagline. The client's logo goes in the logo zone, supplied per job.
 
+## Check CSS before handing it over
+`python3 scripts/check_css.py your.css` fails any dark/grey `box-shadow` or `drop-shadow()` (including
+soft blurred ones) and any CTA button that strays from the recipe above (gold background, ink-on-gold
+text, pill radius, `700 var(--t-btn) var(--sans)`, shadow `none` or exactly `var(--glow-gold)`). Raw
+values that equal a token come back as warnings — swap in the token. Run it on CSS you write and quote
+the result; without a shell, give the command and say you haven't run it.
+
 ## Answering token and style questions
 Quote values from `assets/colors_and_type.css` or `assets/tokens.json` exactly. When you write CSS or
 a component in this style, use the custom-property names (`var(--gold)`, `var(--r-hud)`) so the output
@@ -111,7 +143,7 @@ stays linked to the system.
 |---|---|
 | Badge every on-screen value with its provenance | Show a guessed number — use "—" |
 | One `gold-2` emphasis per line | Bold whole lines or add a second accent |
-| Glass + same-colour glow | Grey drop shadows, gradient panels |
+| Glass + same-colour glow | Grey/black drop shadows (even soft blurred ones), gradient panels |
 | Keep the bottom-right logo zone empty | Put labels or chips in it |
 | Keep the camera moving | Hold a fully static frame |
 | Real satellite imagery | Flat slides, phone mock-ups, emoji |

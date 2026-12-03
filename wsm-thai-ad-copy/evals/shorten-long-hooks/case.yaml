@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: shorten-long-hooks
+expected_outcome: |
+  Runs check_hooks.py on the given hooks, flags each over-long line with its glyph count before rewriting, shortens hooks 1 and 3 to <= 10 base glyphs per line, leaves hook 2 alone, and quotes a passing re-check.

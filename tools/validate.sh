@@ -13,7 +13,7 @@ while IFS= read -r f; do
   case $f in */assets/*|*/references/*|tests/fixtures/*|*/node_modules/*) continue;; esac   # browser bundles / fixtures
   n=$((n+1)); node --check "$f" 2>&1 || fail "node syntax: $f"
 done < <(find . -name '*.js' -not -path './.git/*' | sed 's|^\./||' | sort)
-for f in */scripts/*.py tools/*.py; do n=$((n+1)); python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read(), sys.argv[1])" "$f" 2>&1 || fail "python syntax: $f"; done
+for f in */scripts/*.py tools/*.py tests/*.py; do n=$((n+1)); python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read(), sys.argv[1])" "$f" 2>&1 || fail "python syntax: $f"; done
 echo "$n script files checked"
 python3 "$HERE/validate_meta.py" "$ROOT" || bad=$((bad+1))
 [ $bad -eq 0 ] && echo "validate: ALL PASS" || echo "validate: $bad problem group(s)"

@@ -9,6 +9,10 @@ Verbatim from the 10 cuts of the Wangsammo Ad Cuts engine (`<b>` shown as `**`).
 4. Full subtitle scripts per cut
 
 ## 1. Hooks (kicker · title · sub)
+Use these for tone and angle, **not** for length: four shipped lines run past the 936 px column when
+measured — `เข้า-ออกแปลงนี้` (11), `ทำไมคน**เลื่อนผ่าน**?` (13), `**หน้าตา**แบบไหน?` (11) and
+`**ต่อยอด**เป็นอะไรได้?` (14). New hooks follow the ≤ 10 limit; `scripts/check_hooks.py` flags these.
+
 - `{ k: 'ตัวอย่างทำเล · อุดรธานี → วังสามหมอ', title: ['เข้า-ออกแปลงนี้', '**จริง**ยังไง?'], top: 330 }`
 - `{ k: 'รูปถ่ายมุมราบ · 2 มิติ', title: ['มองไม่เห็น', '**ความสูงต่ำ**'], sub: '…แต่แผนที่ 3 มิติเห็น**ทุกมิติ**', top: 330 }`
 - `{ k: 'ทำเลนี้เชื่อมกับพื้นที่รอบข้างยังไง', title: ['อยู่**โซนไหน**?'], sub: 'ตอบได้ใน**ไม่กี่วินาที**', top: 300 }`
