@@ -12,7 +12,7 @@ small transitions that mark the edit. The voice (when there is one) always wins.
 ## Targets
 | Item | Target |
 |---|---|
-| Integrated loudness | **−14 to −16 LUFS** (default −15; social platforms normalise around −14) |
+| Integrated loudness | **−14 to −16 LUFS** (default −15, used by `mix_vo.sh` and `encode.sh`; social platforms normalise around −14) |
 | True peak | **≤ −1.5 dBTP** |
 | Music under VO | ducked **≈ 8 dB** while the voice speaks, 20 ms attack / 350 ms release |
 | Format | 48 kHz, stereo, WAV for intermediates; AAC 192 kbps in the delivery MP4 |
@@ -42,15 +42,17 @@ bash scripts/mix_vo.sh vo.wav audio/a11.wav mix.wav [duck_db=8] [lufs=-15] [tp=-
   (≈ 7.9 dB) with both a quiet and a loud VO.
 - Then two-pass `loudnorm` to the target; the script prints the measured `I` and `Peak` of the result —
   quote those numbers, don't restate the target as if it were the measurement.
-- Output length = bed length; the VO is padded with silence.
+- Output length = bed length; the VO is padded with silence. If the VO is longer than the bed minus a
+  0.3 s tail, the script stops instead of cutting the voice off — lengthen the cut's `dur` and regenerate
+  the bed, or trim the VO.
 - Line up the VO with the subtitles first (subtitle starts are the VO cue points).
 
 If there is **no recorded voice-over**, say so plainly in the report ("bed + SFX only; subtitles carry
 the script"). Don't generate or imply a voice that doesn't exist.
 
 ## 3. Into the video
-The encode step (`encode.sh` in the `wsm-render-qc` skill) muxes `audio/a<no>.wav` and applies loudnorm
-−16 / −1.5 dBTP. If you mixed a VO, pass the mixed file as that cut's audio. For Remotion, put the files
+The encode step (`encode.sh` in the `wsm-render-qc` skill) muxes `audio/a<no>.wav` and applies two-pass
+loudnorm to −15 LUFS / −1.5 dBTP — the same target as `mix_vo.sh`, so a mastered mix passes through almost unchanged. If you mixed a VO, pass the mixed file as that cut's audio. For Remotion, put the files
 in `public/` and use `<Audio>` (VO at volume 1, music around 0.12 ≈ −18 dB if you are not pre-mixing).
 
 ## Checks before you report

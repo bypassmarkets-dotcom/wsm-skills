@@ -21,4 +21,6 @@ Each skill (except `geo-ad-cut-builder`, which keeps its original `evals.json`) 
 
 **Requirements:** rendering map cuts needs your own Mapbox token (read from an environment variable — no token is included here) and internet access. Scripts use Node, Python 3 (numpy, scipy) and ffmpeg.
 
+**Editing:** some scripts are shared between skills. Edit the copy in the skill that owns it (listed in `tools/build.sh`), then run `bash tools/build.sh` — it fails if a shared copy has drifted and rebuilds every zip in `dist/`.
+
 `promo/` holds a 3-minute Thai voice-over script for announcing the free skills.

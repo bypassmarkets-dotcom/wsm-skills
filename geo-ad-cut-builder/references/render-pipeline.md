@@ -17,7 +17,7 @@ Deterministic frame capture: seek → wait for tiles → screenshot → ffmpeg.
    sidechain ducking (music −8 dB under voice).
 4. Encode: `bash scripts/encode.sh <no> <fps>` → `out/ep<no>.mp4`
    1080×1920, 30 fps (motion-interpolated from the capture fps), H.264 High CRF 20, AAC 192k,
-   loudnorm −16 LUFS / −1.5 dBTP, faststart.
+   two-pass loudnorm −15 LUFS / −1.5 dBTP (yuv420p TV range), faststart.
 5. QC each file: `ffprobe` duration ≈ cut `dur`, 1080×1920, 30 fps; pull 3 frames (hook, mid, CTA)
    and look at them before reporting.
 

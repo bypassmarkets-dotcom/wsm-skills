@@ -27,7 +27,7 @@ Full details and gotchas: `references/render-pipeline.md`. In short:
 3. Audio bed per cut (the `wsm-audio-mix` skill makes `audio/a<no>.wav`). There is no recorded voice-over
    unless the user supplied one — say so.
 4. Encode: `bash scripts/encode.sh <no> <capture_fps> [frames] [audio] [out]` → `out/ep<no>.mp4`
-   (motion-interpolates the capture fps up to 30, applies loudnorm −16 LUFS / −1.5 dBTP).
+   (motion-interpolates the capture fps up to 30, applies two-pass loudnorm −15 LUFS / −1.5 dBTP, outputs yuv420p).
 
 ## Path B — Remotion
 ```
