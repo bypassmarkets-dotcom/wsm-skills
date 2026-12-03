@@ -1,7 +1,7 @@
 #!/bin/bash
 # QC a delivery MP4 against the WSM spec and pull 3 stills (hook, mid, CTA) to look at.
 # usage: qc_video.sh <file.mp4> <expected_dur_s> [out_dir=qc] [w=1080] [h=1920] [fps=30]
-# exit 0 = all checks pass. Stills: <out_dir>/<name>_hook.jpg, _mid.jpg, _cta.jpg
+# exit 0 = all checks pass, 1 = a check failed, 2 = usage error. Stills: <out_dir>/<name>_hook.jpg, _mid.jpg, _cta.jpg
 set -u
 [ $# -ge 2 ] || { echo "usage: qc_video.sh <file.mp4> <expected_dur_s> [out_dir=qc] [w=1080] [h=1920] [fps=30]" >&2; exit 2; }
 F=$1; D=$2; O=${3:-qc}; W=${4:-1080}; H=${5:-1920}; R=${6:-30}
@@ -29,4 +29,4 @@ for s in hook:1.5 mid:$(awk -v d="$dur" 'BEGIN{printf "%.2f", d/2}') cta:$(awk -
   ffmpeg -v error -y -ss "$t" -i "$F" -frames:v 1 -q:v 3 "$O/${N}_$k.jpg" && echo "still $O/${N}_$k.jpg (t=$t)"
 done
 echo "$([ $bad -eq 0 ] && echo ALL PASS || echo "$bad FAILED") — now open the 3 stills and look at them before reporting."
-exit $bad
+[ $bad -eq 0 ]  # exit 1 on any failure (2 is reserved for usage errors)

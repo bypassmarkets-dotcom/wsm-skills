@@ -21,5 +21,5 @@ done
 echo "shared files in sync"
 mkdir -p dist
 for f in */SKILL.md; do d=${f%/SKILL.md}
-  rm -f "dist/$d.zip"; zip -qrX "dist/$d.zip" "$d" -x '*.DS_Store'; echo "built dist/$d.zip"
+  rm -f "dist/$d.zip"; zip -qrX "dist/$d.zip" "$d" -x '*.DS_Store' '*__pycache__*' '*.pyc'; echo "built dist/$d.zip"
 done
