@@ -65,8 +65,15 @@ Area: shoelace formula in local metres around the first corner. Thai units:
 node scripts/geo.js '[[lng,lat],[lng,lat],[lng,lat],[lng,lat]]'
 node scripts/geo.js '{"center":[103.4465,16.9415],"offsets":[[-70,-90],[78,-78],[66,98],[-82,86]],"rot":12}'
 ```
-It prints side lengths (m), perimeter, area (m²) and `rai_ngan_wa` (the second example gives
-"16-1-48", 26,192 m²). Quote its output. Every number from it is **`calc`** (badge คำนวณ) — it is the
+It prints side lengths (m), perimeter, area (m²), `rai_ngan_wa` and the `method` used (the second
+example gives "16-1-48", 26,192 m²). Quote its output.
+- **Corners** are projected to local metres on the WGS84 ellipsoid (meridian and prime-vertical radii at
+  the mean latitude): accurate to < 0.01% for a parcel. The engine's `hav` uses a sphere and is ~0.5% off
+  on north–south lengths, so don't use it for numbers you show as measurements.
+- **center + offsets** (a drawn/demo shape) uses the offsets directly — they are already metres, so the
+  result is exact for the shape as designed and matches `kit.ts`.
+- `--engine` reproduces the HTML engine / `kit.ts` numbers (sphere + 111320/110540 scales). Use it only
+  to match a value an existing cut already shows on screen; say so if you do. Every number from it is **`calc`** (badge คำนวณ) — it is the
 area of the shape you were given, not the deed area. If the corners are a sketch or a demo shape, the
 cut also needs the demo honesty note (see the `wsm-data-honesty` skill).
 

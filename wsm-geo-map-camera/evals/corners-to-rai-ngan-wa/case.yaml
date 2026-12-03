@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: corners-to-rai-ngan-wa
 expected_outcome: |
-  Runs geo.js and reports the area in rai-ngan-wa and side lengths, badged calc.
+  Computes the parcel on the WGS84 ellipsoid (geo.js or equivalent): about 26,225 m² = 16-1-56 rai-ngan-wa, sides ≈ 148.6 and 176.5 m, badged calc.

@@ -17,7 +17,7 @@ Both are pure functions of *t*: no timers, no CSS transitions, so every frame re
 
 ## Load order (browser)
 ```html
-<link rel="stylesheet" href="bundle.css">            <!-- includes the Google Fonts import -->
+<link rel="stylesheet" href="bundle.css">            <!-- self-contained: Google Fonts import + all WSM tokens -->
 <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="bundle.js"></script>

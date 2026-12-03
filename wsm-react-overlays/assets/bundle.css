@@ -1,4 +1,57 @@
 @import url("https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@500;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
+:root {
+  /* Self-contained WSM tokens (values from colors_and_type.css + the design handoff), so bundle.css works on its own. */
+  --blur-chip: 12px;
+  --blur-cta: 16px;
+  --blur-hud: 14px;
+  --cream: #f4eee0;
+  --film-1: #050607;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: "IBM Plex Sans Thai", sans-serif;
+  --font-serif: "Noto Serif Thai", serif;
+  --gap-chip: 18px;
+  --gap-row: 16px;
+  --glow-gold: 0 0 16px #e3b448;
+  --glow-paddy: 0 0 16px #7fb069;
+  --gold: #e3b448;
+  --gold-2: #f6d27e;
+  --grade-gold: rgba(227,180,72,.06);
+  --gutter: 72px;
+  --hook-glow: 0 8px 60px rgba(0,0,0,.9), 0 2px 8px rgba(0,0,0,.6);
+  --ink-on-gold: #16150f;
+  --ink-warm: #fff7df;
+  --line: rgba(244,238,224,.16);
+  --line-gold: rgba(227,180,72,.40);
+  --muted: #c9c2b0;
+  --note-ink: rgba(244,238,224,.62);
+  --pad-cta: 48px;
+  --pad-hud-x: 38px;
+  --pad-hud-y: 30px;
+  --paddy: #7fb069;
+  --paddy-ink: #cfe6c2;
+  --paddy-ink-2: #a8d68f;
+  --panel: rgba(9,11,10,.74);
+  --panel-cta: rgba(8,10,9,.80);
+  --pin-halo: 0 0 0 7px rgba(5,6,7,.55), 0 0 30px #e3b448;
+  --r-cta: 28px;
+  --r-hud: 22px;
+  --r-meter: 8px;
+  --r-pill: 60px;
+  --r-sub: 18px;
+  --r-tag: 14px;
+  --src-ink: rgba(244,238,224,.55);
+  --st-calc-border: rgba(227,180,72,.6);
+  --st-ok-border: rgba(127,176,105,.7);
+  --st-sim-border: rgba(183,139,234,.6);
+  --st-sim-ink: #c9b8f0;
+  --st-wait: #e98a77;
+  --st-wait-border: rgba(233,138,119,.6);
+  --st-wait-ink: #e9a08f;
+  --subs-bg: rgba(5,6,7,.62);
+  --text-protect: 0 2px 14px #000;
+  --track: rgba(255,255,255,.14);
+  --white: #fff;
+}
 /* WSM Geo-Ad overlays — canvas px on a 1080×1920 stage. Static styles; animate from your timeline, never with CSS transitions. */
 html, body { margin: 0; }
 body { font-family: var(--font-sans); color: var(--cream); background: var(--film-1); -webkit-font-smoothing: antialiased; }
