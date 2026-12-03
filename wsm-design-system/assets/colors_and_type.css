@@ -1,0 +1,104 @@
+/* Genspark Design · WSM Geo-Ad system — colors + type tokens
+   Source of truth: source/assets/wsm/ads.css (Wangsammo Ad Cuts 9x16).
+   Canvas is 1080×1920; all px values are canvas px (scale the stage, never the tokens). */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@500;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+:root {
+  /* ── base palette: film black · golden-ear gold · paddy green · cotton cream ── */
+  --film-0: #000000;          /* letterbox bars, page */
+  --film-1: #050607;          /* stage background */
+  --film-2: #0b0d0c;          /* shell chrome (tabs / scrubber) */
+  --film-3: #101211;          /* storyboard panel */
+  --film-4: #1a1d1b;          /* shell buttons */
+  --map-bg: #0b0d10;          /* map background layer */
+
+  --gold: #e3b448;            /* primary accent — lines, pins, meters, CTA button */
+  --gold-2: #f6d27e;          /* emphasis text (**word**), values */
+  --gold-sun: #fff3c4;        /* sun disc fill */
+  --paddy: #7fb069;           /* "ok / real / done" accent */
+  --paddy-ink: #cfe6c2;       /* text on paddy outlines */
+  --paddy-ink-2: #a8d68f;
+  --cream: #f4eee0;           /* primary ink, A/B toggle on */
+  --ink-warm: #fff7df;        /* map labels */
+  --muted: #c9c2b0;           /* secondary ink */
+  --ink-on-gold: #16150f;     /* text on gold / cream fills */
+
+  /* semantic status (provenance badges) */
+  --st-ok: var(--paddy);       --st-ok-ink: #cfe6c2;
+  --st-calc: var(--gold);      --st-calc-ink: var(--gold-2);
+  --st-demo: rgba(244,238,224,.16); --st-demo-ink: var(--muted);
+  --st-wait: #e98a77;          --st-wait-ink: #e9a08f;   /* dashed outline */
+  --st-sim: #b78bea;           --st-sim-ink: #c9b8f0;
+  --st-no: #d6624e;            /* ✕ rows */
+  --st-error: #ffb4a6;
+
+  /* glass + lines */
+  --panel: rgba(9,11,10,.74);       /* HUD / chip / tag glass */
+  --panel-cta: rgba(8,10,9,.80);
+  --subs-bg: rgba(5,6,7,.62);
+  --line: rgba(244,238,224,.16);
+  --line-gold: rgba(227,180,72,.40);
+  --blur-chip: 12px; --blur-hud: 14px; --blur-cta: 16px;
+
+  /* grade */
+  --grade-gold: rgba(227,180,72,.06);  /* soft-light wash */
+  --vignette: radial-gradient(120% 75% at 50% 46%, transparent 48%, rgba(0,0,0,.6) 100%),
+              linear-gradient(180deg, rgba(0,0,0,.62) 0%, transparent 16%, transparent 60%, rgba(0,0,0,.72) 100%);
+
+  /* ── type families ── */
+  --serif: "Noto Serif Thai", serif;          /* display: hooks, CTA titles, map labels, tambon names */
+  --sans: "IBM Plex Sans Thai", sans-serif;   /* body, HUD values, subtitles, chips */
+  --mono: "IBM Plex Mono", monospace;         /* sources, notes, kickers, timecodes, provenance */
+
+  /* ── type scale (canvas px @1080w) ── */
+  --t-mega: 300px;      /* .six count-up numeral */
+  --t-km: 144px;        /* HUD big number */
+  --t-hook: 136px;      /* hook H1 — ≤ ~9 Thai glyphs / line */
+  --t-tambon: 96px;     /* tambon card name */
+  --t-cta: 82px;        /* CTA title */
+  --t-pin: 50px;        /* pin label */
+  --t-sub: 50px;        /* subtitles (≤ 2 lines) */
+  --t-hook-sub: 48px;
+  --t-chip: 42px;
+  --t-btn: 42px;
+  --t-tag: 34px;
+  --t-row: 32px;        /* panel row */
+  --t-kicker: 30px;     /* .k gold kicker above hooks */
+  --t-hud-k: 28px;      /* HUD label */
+  --t-brand: 26px;
+  --t-hud-row: 25px;
+  --t-note: 21px;       /* mono honesty line */
+  --t-src: 20px;        /* mono source line */
+  --t-badge: 19px;      /* provenance pill */
+
+  /* ── layout ── */
+  --stage-w: 1080px; --stage-h: 1920px;
+  --gutter: 72px;            /* overlays left/right */
+  --brand-top: 66px; --note-top: 118px; --hud-top: 190px;
+  --chips-top: 1110px; --subs-top: 1340px;
+  --logo-zone: 340px 200px;  /* bottom-right, right:56 bottom:110 */
+
+  /* ── radii ── */
+  --r-meter: 8px; --r-tag: 14px; --r-sub: 18px; --r-hud: 22px; --r-cta: 28px; --r-pill: 60px;
+
+  /* ── motion (all pure functions of t; no CSS transitions in render) ── */
+  --ease-out: cubic-bezier(.33,1,.68,1);      /* eout = 1-(1-x)^3 */
+  --ease-io: cubic-bezier(.65,0,.35,1);       /* eio cubic */
+  --ease-sine: cubic-bezier(.37,0,.63,1);
+}
+
+/* ── semantic type roles ── */
+.wsm-hook   { font: 800 var(--t-hook)/1.22 var(--serif); color:#fff; text-shadow:0 8px 60px rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.6); white-space:nowrap; }
+.wsm-hook b { color: var(--gold-2); }
+.wsm-kicker { font: 600 var(--t-kicker) var(--sans); color: var(--gold); letter-spacing:.04em; }
+.wsm-cta-title { font: 800 var(--t-cta)/1.3 var(--serif); color:#fff; }
+.wsm-cta-title b { color: var(--gold-2); }
+.wsm-h-tambon { font: 800 var(--t-tambon)/1.22 var(--serif); color:#fff; }
+.wsm-num    { font: 700 var(--t-km)/1 var(--sans); color:#fff; font-variant-numeric: tabular-nums; letter-spacing:-.02em; }
+.wsm-body   { font: 500 var(--t-chip) var(--sans); color: var(--cream); }
+.wsm-sub    { font: 600 var(--t-sub)/1.5 var(--sans); color: var(--cream); text-shadow:0 2px 14px #000; text-wrap:balance; }
+.wsm-sub b  { color: var(--gold-2); font-weight:700; }
+.wsm-label  { font: 500 var(--t-hud-k) var(--sans); color: var(--muted); }
+.wsm-src    { font: 400 var(--t-src) var(--mono); color: rgba(244,238,224,.55); letter-spacing:.02em; }
+.wsm-note   { font: 400 var(--t-note) var(--mono); color: rgba(244,238,224,.62); }
+.wsm-code   { font: 500 26px var(--mono); color: var(--gold); letter-spacing:.14em; }

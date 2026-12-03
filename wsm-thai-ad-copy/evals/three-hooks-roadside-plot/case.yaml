@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: three-hooks-roadside-plot
+expected_outcome: |
+  Three Thai question hooks, 1-2 lines each, short lines, one **emphasis** each, no emoji, plus a recommendation.

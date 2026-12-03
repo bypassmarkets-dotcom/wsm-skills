@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: static-thumbnail
+expected_outcome: |
+  An HTML page loading bundle.css, React 18 and bundle.js, rendering components without t.

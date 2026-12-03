@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: hook-cta-composition
+expected_outcome: |
+  Starts from the template, adds a cut with a non-map backdrop to the registry, JSON-safe props, no timers or Math.random.

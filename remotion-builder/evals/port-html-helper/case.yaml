@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: port-html-helper
+expected_outcome: |
+  A component using useT(), fio(t,4,12) and eout(pr(t,4,4.5)) with no CSS transitions.

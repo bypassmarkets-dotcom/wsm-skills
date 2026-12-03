@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: bed-without-vo
+expected_outcome: |
+  Builds the procedural bed with sfx_bed.py from a cuts.json and states clearly that no voice-over is included.

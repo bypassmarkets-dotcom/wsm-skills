@@ -1,0 +1,42 @@
+{
+  "skill_name": "geo-ad-cut-builder",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "เพิ่มบริการที่ 16 'Flood Risk Context' 45 วิ ในไฟล์ Wangsammo Ad Cuts 9x16.html — โชว์ที่ลุ่มต่ำด้วย terrain + hillshade, บอกว่าไม่ใช่แผนที่น้ำท่วมทางการ ห้ามสร้างไฟล์ใหม่",
+      "expected_output": "C16 appended to WSM_CUTS in ads-cuts.js with no:16, 45 s, HOOK≤3 s, CTA at ~35.4 s, uses hill/ex state, H.note disclaimer, validator passes, no new files.",
+      "files": [],
+      "assertions": [
+        "Only existing files under assets/wsm/ are modified; no new .html/.js/.css",
+        "WSM_CUTS contains an object with no === 16 and dur === 45",
+        "node validate_cuts.js reports 0 failing",
+        "C16.ui source calls H.note( with a not-official-flood-map disclaimer",
+        "No flood depth / return-period numbers appear unless badged รอข้อมูลยืนยัน"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "service 13 sun path: change example date to 21 Dec and show the time from 06:30 to 18:00 instead",
+      "expected_output": "DOY13 changed to ~355, hr13 lerp range 6.5→18, sub/beat text updated to mention the date; nothing else in other cuts changes.",
+      "files": [],
+      "assertions": [
+        "DOY13 is between 353 and 357",
+        "hr13 lerps from 6.5 to 18",
+        "On-screen note mentions ธ.ค. instead of มี.ค.",
+        "Cuts 1–5, 11, 12, 14, 15 are byte-identical to before"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "render ep 14 and ep 15 to mp4 for TikTok, cpu box only",
+      "expected_output": "Uses render_cut.py with lite/pr query, sfx_bed.py, encode.sh; produces out/ep14.mp4 (45 s) and out/ep15.mp4 (60 s), 1080x1920 30 fps H.264/AAC; reports ffprobe and inspects frames.",
+      "files": [],
+      "assertions": [
+        "Both mp4 files exist",
+        "ffprobe width=1080 height=1920 r_frame_rate=30/1 codec h264 + aac",
+        "Durations within 0.2 s of 45 and 60",
+        "Report states the terrain mesh was skipped (lite) and no voiceover audio is included"
+      ]
+    }
+  ]
+}

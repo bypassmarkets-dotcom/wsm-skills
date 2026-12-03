@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: which-skill-routing
+expected_outcome: |
+  A short ordered plan naming the matching WSM skills for copy, timing, honesty, camera, build, render and audio.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: beats-45s-access-route
+expected_outcome: |
+  A 45 s beat table and timed subtitles that pass check_timing.js: hook <= 3.1 s, CTA at 35.4 s, no overlaps.

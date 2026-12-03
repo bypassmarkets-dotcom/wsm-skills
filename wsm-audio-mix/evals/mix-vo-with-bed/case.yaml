@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: mix-vo-with-bed
+expected_outcome: |
+  Runs mix_vo.sh with ~8 dB duck, reports the measured integrated loudness (-16..-14) and peak <= -1.5.

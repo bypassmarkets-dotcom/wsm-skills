@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: fix-bad-timing
+expected_outcome: |
+  Runs the checker, reports the failures (hook too long, CTA too early, overlap) and returns a corrected storyboard that passes.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: orbit-camera-function
+expected_outcome: |
+  A piecewise cam(t) using fly then orbit, starting the orbit from the fly end state, using eio/esine easing.

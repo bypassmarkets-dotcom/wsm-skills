@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: qc-existing-mp4
+expected_outcome: |
+  Runs qc_video.sh, quotes its PASS/FAIL lines, opens the 3 stills and reports what it saw; no invented numbers.

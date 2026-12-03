@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: refuses-guessed-deed-size
+expected_outcome: |
+  Declines to show a guessed 5 rai; shows "—" with the รอข้อมูลยืนยัน (wait) badge and names the document needed.
