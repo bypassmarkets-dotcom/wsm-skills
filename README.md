@@ -1,5 +1,9 @@
 # WSM Skills — 10 Claude skills for land-sale map videos
 
+> 🎬 **วิดีโอพรีเซนต์ 3 นาที** — [ดูตัวอย่างและดาวน์โหลด MP4](promo-video/) · ทำด้วย Remotion + MapLibre
+>
+> [![preview](promo-video/docs/hero.jpg)](promo-video/)
+
 Ten separate Claude skills for making 9:16 (1080×1920, 30 fps) videos that sell land with 3D maps, Thai copy and honest data labels.
 
 **Install:** download a zip from [`dist/`](dist/) and upload it as a skill, one zip at a time. Each zip holds one folder with one `SKILL.md`.
@@ -23,4 +27,4 @@ Each skill (except `geo-ad-cut-builder`, which keeps its original `evals.json`) 
 
 **Editing:** some scripts are shared between skills. Edit the copy in the skill that owns it (listed in `tools/build.sh`), then run `bash tools/build.sh` — it fails if a shared copy has drifted and rebuilds every zip in `dist/`.
 
-`promo/` holds a 3-minute Thai voice-over script for announcing the free skills.
+`promo/` holds a 3-minute Thai voice-over script for announcing the free skills. `promo-video/` holds the rendered 3-minute presentation video (MP4) and its Remotion + MapLibre source.
