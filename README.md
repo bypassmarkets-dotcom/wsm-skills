@@ -23,6 +23,6 @@ Each skill (except `geo-ad-cut-builder`, which keeps its original `evals.json`) 
 
 **Editing:** some scripts are shared between skills. Edit the copy in the skill that owns it (listed in `tools/build.sh`), then run `bash tools/build.sh` — it fails if a shared copy has drifted and rebuilds every zip in `dist/`.
 
-**Tests:** `bash tools/validate.sh` (syntax, frontmatter, eval JSON) and `bash tests/run.sh` (regression tests for encode, QC, timing and VO mixing, using the small synthetic media in `tests/fixtures/`). Both run on every pull request in GitHub Actions, together with `tools/build.sh` and a check that `dist/` matches the source.
+**Tests:** `bash tools/pre-push.sh` runs the quick checks before you push: `tools/check_workflow.py` (lints `.github/workflows/` for bad triggers, steps and missing scripts) and `tools/validate.sh` (script syntax, SKILL.md frontmatter, eval JSON). `bash tests/run.sh` runs the regression tests: encode, QC, timing and VO mixing on the small synthetic media in `tests/fixtures/`, a check that those fixtures still match a fresh rebuild (`tests/check_fixtures.py`), and failure cases for the validators themselves. GitHub Actions runs all of it on every pull request, together with `tools/build.sh` and a check that `dist/` matches the source.
 
 `promo/` holds a 3-minute Thai voice-over script for announcing the free skills.

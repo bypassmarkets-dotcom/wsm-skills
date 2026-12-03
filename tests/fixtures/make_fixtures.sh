@@ -1,9 +1,10 @@
 #!/bin/bash
 # Regenerate the small synthetic media fixtures used by tests/run.sh. Output is committed; rerun only
 # when a fixture needs to change. Everything is synthetic (ffmpeg test sources), nothing is a real ad.
-# usage: bash tests/fixtures/make_fixtures.sh
+# usage: bash tests/fixtures/make_fixtures.sh [out_dir=tests/fixtures]
+#        (tests/check_fixtures.py builds into a temp dir and compares with the committed copies)
 set -euo pipefail
-cd "$(dirname "$0")"
+D=${1:-$(dirname "$0")}; mkdir -p "$D"; cd "$D"
 rm -rf frames audio qc; mkdir -p frames/c1 audio qc
 
 # 1) encode.sh input: 40 tiny JPEG frames (4 s at 10 fps). JPEG decodes as full-range yuvj420p,

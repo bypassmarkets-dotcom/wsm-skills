@@ -21,8 +21,10 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg zip
-          pip install -q numpy scipy
+          pip install -q numpy scipy pyyaml
           ffmpeg -version | head -1
+      - name: Workflow config lint (tools/check_workflow.py)
+        run: python3 tools/check_workflow.py
       - name: Shared files in sync + rebuild dist (tools/build.sh)
         run: |
           cp -r dist /tmp/dist-committed
@@ -31,5 +33,7 @@ jobs:
         run: python3 tools/check_dist.py /tmp/dist-committed dist
       - name: Script validators (tools/validate.sh)
         run: bash tools/validate.sh
+      - name: Fixtures match a fresh rebuild (tests/check_fixtures.py)
+        run: python3 tests/check_fixtures.py
       - name: Regression tests (tests/run.sh)
         run: bash tests/run.sh

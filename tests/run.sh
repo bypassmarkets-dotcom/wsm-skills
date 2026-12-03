@@ -3,7 +3,10 @@
 # Covers the encode/QC fixes: yuv420p (not yuvj420p) from JPEG frames, two-pass loudness on target,
 # true-peak limit -1.5 dBTP, HOOK limit 3.1 s in both timing validators, mix_vo.sh refusing a VO longer
 # than the bed, and a usage message (exit 2) from every script run without arguments.
-# usage: bash tests/run.sh          (needs ffmpeg/ffprobe, node, python3 with numpy+scipy)
+# Also: the committed fixtures still match a fresh rebuild, and the validators (validate.sh,
+# check_workflow.py) fail with a clear message on malformed eval JSON, bad SKILL.md frontmatter and
+# broken workflow files.
+# usage: bash tests/run.sh          (needs ffmpeg/ffprobe, node, python3 with numpy, scipy, pyyaml)
 set -uo pipefail
 cd "$(dirname "$0")/.."
 FX=tests/fixtures; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
@@ -58,5 +61,57 @@ for s in wsm-render-qc/scripts/encode.sh wsm-render-qc/scripts/qc_video.sh wsm-a
   expect "$s" 2 "usage:" -- bash "$s"; done
 for s in wsm-storyboard-timing/scripts/check_timing.js wsm-storyboard-timing/scripts/validate_cuts.js; do
   expect "$s" 2 "usage:" -- node "$s"; done
+
+echo "fixtures match a fresh rebuild"
+expect "check_fixtures.py: rebuilt fixtures match committed" 0 "0 problem" -- python3 tests/check_fixtures.py
+
+echo "validate.sh: malformed eval JSON / bad SKILL.md frontmatter"
+# mkskill <root> <folder> <SKILL.md content>  — a minimal skill tree for the validator to scan
+mkskill() { mkdir -p "$1/$2/evals"; printf '%s\n' "$3" > "$1/$2/SKILL.md"; }
+GOOD=$'---\nname: demo-skill\ndescription: A demo skill.\n---\n# Demo'
+v() { local r="$T/v_$1"; rm -rf "$r"; mkdir -p "$r"; echo "$r"; }
+r=$(v good); mkskill "$r" demo-skill "$GOOD"; echo '{"evals": []}' > "$r/demo-skill/evals/evals.json"
+expect "valid skill tree passes" 0 "ALL PASS" -- bash tools/validate.sh "$r"
+r=$(v json1); mkskill "$r" demo-skill "$GOOD"; printf '{\n  "evals": [\n    {"id": 1,}\n  ]\n}\n' > "$r/demo-skill/evals/evals.json"
+expect "trailing comma in eval JSON: file + line/column" 1 "FAIL demo-skill/evals/evals.json: invalid JSON at line 3, column [0-9]+: " -- bash tools/validate.sh "$r"
+r=$(v json2); mkskill "$r" demo-skill "$GOOD"; mkdir -p "$r/demo-skill/evals/case-a"; printf '{"prompt": "unterminated' > "$r/demo-skill/evals/case-a/meta.json"
+expect "truncated JSON in a nested eval folder" 1 "FAIL demo-skill/evals/case-a/meta.json: invalid JSON at line 1, column [0-9]+: Unterminated string" -- bash tools/validate.sh "$r"
+r=$(v json3); mkskill "$r" demo-skill "$GOOD"; : > "$r/demo-skill/evals/evals.json"
+expect "empty eval JSON file" 1 "FAIL demo-skill/evals/evals.json: invalid JSON at line 1, column 1: Expecting value" -- bash tools/validate.sh "$r"
+r=$(v fm1); mkskill "$r" demo-skill $'# Demo\nname: demo-skill'
+expect "SKILL.md without frontmatter" 1 "FAIL demo-skill/SKILL.md: does not start with a '---' frontmatter line" -- bash tools/validate.sh "$r"
+r=$(v fm2); mkskill "$r" demo-skill $'---\nname: demo-skill\ndescription: x\n# Demo'
+expect "frontmatter never closed" 1 "FAIL demo-skill/SKILL.md: frontmatter has no closing '---' line" -- bash tools/validate.sh "$r"
+r=$(v fm3); mkskill "$r" demo-skill $'---\nname: other-skill\ndescription: x\n---'
+expect "name does not match folder" 1 "FAIL demo-skill/SKILL.md: frontmatter name 'other-skill' does not match folder 'demo-skill'" -- bash tools/validate.sh "$r"
+r=$(v fm4); mkskill "$r" demo-skill $'---\nname: demo-skill\n---'
+expect "missing description" 1 "FAIL demo-skill/SKILL.md: frontmatter is missing .description." -- bash tools/validate.sh "$r"
+r=$(v fm5); mkskill "$r" demo-skill $'---\ndescription: x\n---'
+expect "missing name" 1 "FAIL demo-skill/SKILL.md: frontmatter is missing .name." -- bash tools/validate.sh "$r"
+r=$(v fm6); mkskill "$r" demo-skill $'---\nname: demo-skill\ndescription: "unclosed\n---'
+expect "frontmatter that is not valid YAML" 1 "FAIL demo-skill/SKILL.md: frontmatter is not valid YAML" -- bash tools/validate.sh "$r"
+r=$(v fm7); mkskill "$r" Demo_Skill $'---\nname: Demo_Skill\ndescription: x\n---'
+expect "name with uppercase/underscore" 1 "name 'Demo_Skill' must be lowercase letters, digits and hyphens" -- bash tools/validate.sh "$r"
+r=$(v many); mkskill "$r" demo-skill $'---\nname: wrong\n---'; echo '{' > "$r/demo-skill/evals/evals.json"
+expect "reports every problem, not just the first" 1 "3 problem\(s\)" -- bash tools/validate.sh "$r"
+
+echo "check_workflow.py: pull-request workflow config"
+expect "repo workflow passes" 0 "^ok   .github/workflows/ci.yml" -- python3 tools/check_workflow.py
+W=$T/wf; mkdir -p "$W"
+# wf <name> <yaml> — write a workflow variant built from a valid base with one thing broken
+wf() { printf '%s\n' "$2" > "$W/$1.yml"; echo "$W/$1.yml"; }
+BASE_JOB=$'jobs:\n  checks:\n    runs-on: ubuntu-24.04\n    steps:\n      - uses: actions/checkout@v4\n      - run: bash tools/validate.sh'
+expect "valid minimal workflow" 0 "^ok" -- python3 tools/check_workflow.py "$(wf ok $'on:\n  pull_request:\n'"$BASE_JOB")"
+expect "misspelled trigger" 1 "unknown trigger event 'pull-request'" -- python3 tools/check_workflow.py "$(wf t1 $'on:\n  pull-request:\n'"$BASE_JOB")"
+expect "no pull_request trigger" 1 "does not run on pull_request" -- python3 tools/check_workflow.py "$(wf t2 $'on: push\n'"$BASE_JOB")"
+expect "missing on:" 1 "no .on:. triggers" -- python3 tools/check_workflow.py "$(wf t3 "$BASE_JOB")"
+expect "missing runs-on" 1 "job 'checks': missing runs-on" -- python3 tools/check_workflow.py "$(wf j1 $'on: [pull_request]\njobs:\n  checks:\n    steps:\n      - run: echo hi')"
+expect "step with both uses and run" 1 "needs exactly one of .uses. or .run." -- python3 tools/check_workflow.py "$(wf s1 $'on: [pull_request]\njobs:\n  checks:\n    runs-on: ubuntu-24.04\n    steps:\n      - uses: actions/checkout@v4\n        run: echo hi')"
+expect "uses without @ref" 1 "should be owner/repo@ref" -- python3 tools/check_workflow.py "$(wf s2 $'on: [pull_request]\njobs:\n  checks:\n    runs-on: ubuntu-24.04\n    steps:\n      - uses: actions/checkout')"
+expect "misspelled step key" 1 "unknown key 'working_directory'" -- python3 tools/check_workflow.py "$(wf s3 $'on: [pull_request]\njobs:\n  checks:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: echo hi\n        working_directory: x')"
+expect "run block with shell syntax error" 1 "shell syntax error" -- python3 tools/check_workflow.py "$(wf s4 $'on: [pull_request]\njobs:\n  checks:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: if true; then echo hi')"
+expect "run calls a script that does not exist" 1 "runs tools/nope.sh, which does not exist" -- python3 tools/check_workflow.py "$(wf s5 $'on: [pull_request]\njobs:\n  checks:\n    runs-on: ubuntu-24.04\n    steps:\n      - run: bash tools/nope.sh')"
+expect "needs an unknown job" 1 "needs unknown job 'build'" -- python3 tools/check_workflow.py "$(wf n1 $'on: [pull_request]\njobs:\n  checks:\n    runs-on: ubuntu-24.04\n    needs: build\n    steps:\n      - run: echo hi')"
+expect "invalid YAML" 1 "not valid YAML" -- python3 tools/check_workflow.py "$(wf y1 $'on: [pull_request\njobs: {')"
 
 echo; echo "$pass passed, $fail failed"; [ $fail -eq 0 ]
