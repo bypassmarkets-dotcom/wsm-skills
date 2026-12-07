@@ -155,6 +155,12 @@ The script fails if a shared copy has drifted, and it rebuilds every zip in `dis
 
 ---
 
+---
+
+## 📄 License
+
+[MIT](LICENSE). Free to use, change and share, including commercial use. Please keep the copyright notice. Satellite imagery and map data keep their own providers' terms.
+
 <div align="center">
 <sub>Satellite imagery © Esri, Maxar, Earthstar Geographics · Boundaries: GISTDA / DOPA · Route: Mapbox Directions<br>
 <b>วังสามหมอ แอดคัต</b> — เห็นทำเลครบ ด้วยข้อมูลที่ซื่อตรง</sub>
