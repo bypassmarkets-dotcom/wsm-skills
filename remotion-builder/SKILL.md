@@ -80,11 +80,12 @@ zone stays clear. No phones, no emoji.
 - Smoke test without a GPU or token:
   `npx remotion still src/index.ts WSM-Test-overlays out/t.png --frame=360`.
 - Type check: `npx tsc --noEmit -p .`
-- Render: `npx remotion render src/index.ts <CompId> out/x.mp4 --codec h264 --crf 20`
+- Render only when the user explicitly asks for a render or export; until then, check with the type check
+  and stills above: `npx remotion render src/index.ts <CompId> out/x.mp4 --codec h264 --crf 20`
   (`--gl=angle` with a GPU; `--gl=swiftshader --concurrency=1` on CPU boxes, ~1–3 s/frame).
 - Audio target: −14 to −16 LUFS integrated, true peak −1.5 dBTP, music ducked ~8 dB under VO
   (`audio.musicVol` defaults to 0.12).
-- QC: ffprobe duration/size/fps, then pull 3 stills and look at them (the `wsm-render-qc` skill has a
+- QC after a render: ffprobe duration/size/fps, then pull 3 stills and look at them (the `wsm-render-qc` skill has a
   script). **Never report a render you did not run.**
 
 ## 6. Honesty (non-negotiable for client work)
